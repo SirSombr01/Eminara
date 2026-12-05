@@ -4361,7 +4361,7 @@ const backRow=t=>`<div class="pback"><button data-a="psub" data-v="home" aria-la
 const AIC=k=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${AI[k]}"/></svg>`;
 /* ===== Amis & classement ===== */
 const REGIONS=['Auvergne-Rhône-Alpes','Bourgogne-Franche-Comté','Bretagne','Centre-Val de Loire','Corse','Grand Est','Hauts-de-France','Île-de-France','Normandie','Nouvelle-Aquitaine','Occitanie','Pays de la Loire',"Provence-Alpes-Côte d'Azur",'Outre-mer','Hors de France'];
-const APPV='v94';let socDiag='',socQ='',dbBoard=null,myUid='',profSoc=false,socView='friends',socRows=null,socBusy=false,socMsg='',socCmp=null;
+const APPV='v95';let socDiag='',socQ='',dbBoard=null,myUid='',profSoc=false,socView='friends',socRows=null,socBusy=false,socMsg='',socCmp=null;
 const realLv=c=>c.th.filter(t=>c.v()>=t).length;
 const rankIdx=pts=>{const tot=TROPH.length*9,fi=[.92,.8,.68,.56,.45,.34,.24,.12].findIndex(f=>pts>=tot*f);return pts<=0?0:fi<0?1:9-fi};
 function myCard(){const lv={};TROPH.forEach(c=>{try{lv[c.id]=realLv(c)}catch(e){lv[c.id]=0}});const pts=Object.values(lv).reduce((a,b)=>a+b,0),t=S.sessions.reduce((a,x)=>a+x.sets.reduce((b,y)=>b+y.kg*y.reps,0),0)/1000;
@@ -4478,7 +4478,7 @@ function vProfilApp(){const k=UNI[LK()]?LK():'epure',u=UNI[k];
   return backRow({theme:'Thème',prog:'Programmes',data:'Données',rem:'Rappels',dev:'Éditeur'}[profSub])+({theme:vTheme,prog:vProg,data:vData,rem:vRem,dev:vDev}[profSub])()}
 function vDev(){const k=K2[LK()]||'epure',em=(typeof sbs!=='undefined'&&sbs&&sbs.user)?sbs.user.email:'compte claude.ai';
   const B=(v,l,c)=>`<button class="btn small${c?'':' ghost'}" data-a="dev" data-v="${v}">${l}</button>`;
-  return `<div class="card"><div class="label">Créateur vérifié</div><p style="margin:6px 0 0"><b>${esc(em)}</b> · version ${APPV}</p><p class="muted" style="font-size:12.5px;margin:6px 0 0">Cet onglet n'apparaît que pour ton compte.</p></div>
+  return `<div class="card"><div class="label">${devOwner?'Créateur vérifié':'Éditeur vérifié'}</div><p style="margin:6px 0 0"><b>${esc(em)}</b> · version ${APPV}</p><p class="muted" style="font-size:12.5px;margin:6px 0 0">Cet onglet n'apparaît que pour ton compte.</p></div>
   <div class="card"><div class="row"><div style="min-width:0"><div class="label">Mode éditeur</div><p class="muted" style="font-size:12.5px;margin:6px 0 0">Sur cet appareil : tous les thèmes (secrets compris), tous les badges au maximum et la nutrition débloquée. Ne touche ni tes Éclats ni le classement : ta fiche publique garde tes vrais niveaux.</p></div>${B('ed',SEC_EDIT?'Désactiver':'Activer',!SEC_EDIT)}</div></div>
   <div class="card"><div class="label" style="margin-bottom:10px">Aperçus du thème actuel</div><div class="v2tools" style="margin:0">${B('cu','Cinématique de déblocage')}${B('ce','Fin de repos')}${B('cf','Fin de séance')}${B('ru','Revoir les déblocages')}</div></div>
   <div class="card"><div class="label">Synchronisation</div><p style="margin:6px 0 0">${dbRoot?(syncErr?'⚠️ '+esc(syncErr):'✓ Connectée'):'Pas de connexion au serveur'}</p><div class="v2tools">${B('sy','Forcer la synchro')}</div></div>`}
@@ -4947,12 +4947,12 @@ const PREMIUM_DEV=true;/* période de test : fonctions Premium offertes (nutriti
 const premium=()=>SEC_EDIT||(!S.testFree&&(PREMIUM_DEV||!!S.premium));
 const SECK=['eclipse','phenix','minuit'],RETIRED=['abysses','lune'];
 const SECI={eclipse:{h:'Elle se montre à ceux qui ne manquent aucun jour, sur la durée.',c:'30 séances terminées et une série de 14 jours.'},phenix:{h:'Quelque chose renaît de ses cendres quand on dépasse ses propres limites, encore et encore.',c:'Battre 5 records personnels dans le même mois.'},minuit:{h:'Elle se révèle à ceux qui s’entraînent quand le monde dort.',c:'Terminer 3 séances après 22h.'}};
-/* Mode éditeur : réservé au créateur (empreinte SHA-256 de son e-mail, jamais l'adresse en clair) */
-const DEV_H='4ffa940b2b851903ae452361134849b7ad67d3e15a8f174da8ed97c8b2027970';
+/* Mode éditeur : réservé au créateur et aux éditeurs invités (empreintes SHA-256 des e-mails, jamais les adresses en clair) */
+const DEV_H='4ffa940b2b851903ae452361134849b7ad67d3e15a8f174da8ed97c8b2027970',DEV_HS=[DEV_H,'b0525a017edfe182d52b45aea0d25c6b3d4af9149d9038d5964fdf89e32650ad'];let devOwner=false;
 const lsg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lss=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 let isDev=lsg('it_dev')==='1',SEC_EDIT=isDev&&lsg('it_ed')==='1';
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-async function devCheck(){let ok=false;try{if(typeof sbs!=='undefined'&&sbs&&sbs.user&&sbs.user.email)ok=(await sha(String(sbs.user.email).trim().toLowerCase()))===DEV_H;else if(window.claude&&claude.use){const u=await claude.use('user');ok=!!(u&&u.isOwner&&u.isOwner())}}catch(e){}
+async function devCheck(){let ok=false;try{if(typeof sbs!=='undefined'&&sbs&&sbs.user&&sbs.user.email){const hh=await sha(String(sbs.user.email).trim().toLowerCase());ok=DEV_HS.includes(hh);devOwner=hh===DEV_H}else if(window.claude&&claude.use){const u=await claude.use('user');ok=!!(u&&u.isOwner&&u.isOwner());devOwner=ok}}catch(e){}
   const was=isDev;isDev=ok;lss('it_dev',ok?'1':null);if(!ok)lss('it_ed',null);SEC_EDIT=ok&&lsg('it_ed')==='1';demoAll=SEC_EDIT;if(was!==ok){if(!ok&&!owns(S.look||'epure')){S.look='epure';save();applyLook()}render()}}
 const owns=k=>SECK.includes(k)?(SEC_EDIT||!!(S.sec&&S.sec[k])):(SEC_EDIT||!!S.premium||FREE.includes(k)||(S.own||[]).includes(k));
 const UNIV=()=>Object.entries(UNI).filter(([k])=>!RETIRED.includes(k)&&(!SECK.includes(k)||owns(k)));
